@@ -51,8 +51,12 @@ public class Parser {
     // assign = IDENT "=" expression ";" ;
     private Stmt assign() {
         Token name = consume(TokenType.IDENT, "Atama için değişken adı bekleniyor.");
-        // TODO P3 [Tier 2]: Parse '=', the expression and ';', then return an Assign node.
-        throw todo("P3");
+
+        consume(TokenType.EQUAL, "'=' bekleniyor.");
+        Expr value = expression();
+        consume(TokenType.SEMICOLON, "';' bekleniyor.");
+
+        return new Assign(name.lexeme, value);
     }
 
     // printStmt = "yaz" expression ";" ;
