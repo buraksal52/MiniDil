@@ -24,9 +24,16 @@ public class Parser {
 
     // statement = varDecl | assign | printStmt | ifStmt | whileStmt | forStmt | block ;
     private Stmt statement() {
-        if (match(TokenType.LET)) return varDecl();          // tanım
-        // TODO P1 [Tier 2]: Choose the right method for yaz, eğer, a while loop (starts with '('), a block (starts with '{') and an assignment (IDENT followed by '='; use check and checkNext).
-        // TODO F3 [Tier 3]: Choose forStmt() when the statement starts with dön.
+        if (match(TokenType.LET)) return varDecl();
+        if (match(TokenType.PRINT)) return printStmt();
+        if (match(TokenType.IF)) return ifStmt();
+        if (check(TokenType.LEFT_PAREN)) return whileStmt();
+        if (check(TokenType.LEFT_BRACE)) return block();
+        if (check(TokenType.IDENT) && checkNext(TokenType.EQUAL))
+            return assign();
+
+        // TODO F3 [Tier 3]
+
         throw error(peek(), "Deyim bekleniyor.");
     }
 
