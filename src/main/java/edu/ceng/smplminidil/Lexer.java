@@ -106,8 +106,15 @@ public class Lexer {
     private void number(char first, int startCol) {
         StringBuilder sb = new StringBuilder();
         sb.append(first);
-        // TODO L5 [Tier 1]: Read the remaining digits, then add a NUMBER token whose literal is the Integer value.
-        throw todo("L5");
+
+        while (!isAtEnd() && isDigit(peek())) {
+            sb.append(advance());
+        }
+
+        String lexeme = sb.toString();
+        Integer value = Integer.parseInt(lexeme);
+
+        add(TokenType.NUMBER, lexeme, value, startCol);
     }
 
     // -----------------------------------------------------------------
