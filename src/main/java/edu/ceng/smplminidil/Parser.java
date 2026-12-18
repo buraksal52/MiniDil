@@ -129,50 +129,66 @@ public class Parser {
     // logicOr = logicAnd { "||" logicAnd } ;
     private Expr logicOr() {
         Expr expr = logicAnd();
+
         while (match(TokenType.OR_OR)) {
-            // TODO P6 [Tier 2]: Build a Binary node, as in factor().
-            throw todo("P6");
+            Token op = previous();
+            Expr right = logicAnd();
+            expr = new Binary(expr, op, right);
         }
+
         return expr;
     }
 
     // logicAnd = equality { "&&" equality } ;
     private Expr logicAnd() {
         Expr expr = equality();
+
         while (match(TokenType.AND_AND)) {
-            // TODO P7 [Tier 2]: Build a Binary node, as in factor().
-            throw todo("P7");
+            Token op = previous();
+            Expr right = equality();
+            expr = new Binary(expr, op, right);
         }
+
         return expr;
     }
 
     // equality = comparison { ( "==" | "!=" ) comparison } ;
     private Expr equality() {
         Expr expr = comparison();
+
         while (match(TokenType.EQUAL_EQUAL, TokenType.BANG_EQUAL)) {
-            // TODO P8 [Tier 2]: Build a Binary node, as in factor().
-            throw todo("P8");
+            Token op = previous();
+            Expr right = comparison();
+            expr = new Binary(expr, op, right);
         }
+
         return expr;
     }
 
     // comparison = term { ( "<" | "<=" | ">" | ">=" ) term } ;
     private Expr comparison() {
         Expr expr = term();
-        while (match(TokenType.LESS, TokenType.LESS_EQUAL, TokenType.GREATER, TokenType.GREATER_EQUAL)) {
-            // TODO P9 [Tier 2]: Build a Binary node, as in factor().
-            throw todo("P9");
+
+        while (match(TokenType.LESS, TokenType.LESS_EQUAL,
+                TokenType.GREATER, TokenType.GREATER_EQUAL)) {
+            Token op = previous();
+            Expr right = term();
+            expr = new Binary(expr, op, right);
         }
+
         return expr;
     }
 
     // term = factor { ( "+" | "-" ) factor } ;
     private Expr term() {
         Expr expr = factor();
+
         while (match(TokenType.PLUS, TokenType.MINUS)) {
-            // TODO P10 [Tier 2]: Build a Binary node, as in factor().
-            throw todo("P10");
+            Token op = previous();
+            Expr right = factor();
+            expr = new Binary(expr, op, right);
         }
+
         return expr;
     }
 
@@ -191,20 +207,34 @@ public class Parser {
     // unary = ( "!" | "-" ) unary | primary ;
     private Expr unary() {
         if (match(TokenType.BANG, TokenType.MINUS)) {
-            // TODO P11 [Tier 2]: Parse the operand (recursively) and return a Unary node.
-            throw todo("P11");
+            Token op = previous();
+            Expr right = unary();
+            return new Unary(op, right);
         }
+
         return primary();
     }
 
     // primary = NUMBER | "doğru" | "yanlış" | IDENT | "(" expression ")" ;
     private Expr primary() {
-        if (match(TokenType.FALSE)) return new Literal(false);   // yanlış
-        // TODO P12 [Tier 2]: Handle doğru, NUMBER (use the token's literal) and IDENT (a VarExpr).
+        if (match(TokenType.FALSE))
+            return new Literal(false);
+
+        if (match(TokenType.TRUE))
+            return new Literal(true);
+
+        if (match(TokenType.NUMBER))
+            return new Literal(previous().literal);
+
+        if (match(TokenType.IDENT))
+            return new VarExpr(previous().lexeme);
+
         if (match(TokenType.LEFT_PAREN)) {
-            // TODO P13 [Tier 2]: Parse the inner expression and ')', then return a Grouping node.
-            throw todo("P13");
+            Expr expr = expression();
+            consume(TokenType.RIGHT_PAREN, "')' bekleniyor.");
+            return new Grouping(expr);
         }
+
         throw error(peek(), "İfade bekleniyor.");
     }
 
