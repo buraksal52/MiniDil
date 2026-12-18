@@ -1,0 +1,122 @@
+package edu.ceng.smplminidil;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+// Lexical analyser: turns MiniDil source text into a list of tokens.
+public class Lexer {
+    private final String src;
+    private final int n;
+    private int i = 0, line = 1, col = 1;
+    private final List<Token> tokens = new ArrayList<>();
+
+    // Turkish keywords of MiniDil. Every other word is an identifier (IDENT).
+    private static final Map<String, TokenType> keywords = Map.ofEntries(
+        // TODO L1 [Tier 1]: Add the keywords tanım, yaz, eğer, ise, değilse and doğruyken (see TokenType for the matching types).
+        // TODO F1 [Tier 3]: Add the keywords of the loop statement: dön and adım.
+        Map.entry("doğru",      TokenType.TRUE),
+        Map.entry("yanlış",     TokenType.FALSE)
+    );
+
+    public Lexer(String src) {
+        this.src = src;
+        this.n = src.length();
+    }
+
+    public List<Token> scan() {
+        while (!isAtEnd()) {
+            int startCol = col;
+            char c = advance();
+
+            // Whitespace
+            if (isWhitespace(c)) continue;
+
+            // Line comments: // ...
+            if (c == '/' && match('/')) {
+                while (!isAtEnd() && peek() != '\n') advance();
+                continue;
+            }
+
+            switch (c) {
+                case '(' -> add(TokenType.LEFT_PAREN, "(", null, startCol);
+                // TODO L2 [Tier 1]: Add the other single-character symbols: ) { } ; + - * / %
+                // TODO F2 [Tier 3]: Add the comma symbol, which separates the three parts of a dön header.
+                case '!' -> addOneOrTwo('!', '=', TokenType.BANG_EQUAL, TokenType.BANG, startCol);
+                // TODO L3 [Tier 1]: Add = == < <= > >= (use addOneOrTwo, as for '!') and && || (a single & or | is an error).
+                default -> {
+                    if (isDigit(c)) number(c, startCol);
+                    else if (isAlpha(c)) ident(c, startCol);
+                    else error("Beklenmeyen karakter: '" + c + "'", startCol);
+                }
+            }
+        }
+        tokens.add(new Token(TokenType.EOF, "", null, line, col));
+        return tokens;
+    }
+
+    // Identifier or keyword. The first letter has already been read.
+    // An identifier continues with letters (Turkish letters included), digits or '_'.
+    private void ident(char first, int startCol) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(first);
+        // TODO L4 [Tier 1]: Read the rest of the word, then add a keyword token if the word is in the keywords map, otherwise an IDENT token.
+        throw todo("L4");
+    }
+
+    // Integer literal. The first digit has already been read.
+    private void number(char first, int startCol) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(first);
+        // TODO L5 [Tier 1]: Read the remaining digits, then add a NUMBER token whose literal is the Integer value.
+        throw todo("L5");
+    }
+
+    // -----------------------------------------------------------------
+    // Helper functions. DO NOT MODIFY.
+    // -----------------------------------------------------------------
+    private boolean isWhitespace(char c) {
+        if (c == ' ' || c == '\r' || c == '\t') return true;   // advance() already moved col
+        if (c == '\n') { line++; col = 1; return true; }
+        return false;
+    }
+
+    private boolean isAlpha(char c) { return Character.isLetter(c); }
+    private boolean isDigit(char c) { return c >= '0' && c <= '9'; }
+    private boolean isAlphaNum(char c) { return isAlpha(c) || isDigit(c); }
+
+    private char advance() {
+        char c = src.charAt(i++);
+        if (c != '\n') col++;
+        return c;
+    }
+
+    private boolean match(char expected) {
+        if (isAtEnd()) return false;
+        if (src.charAt(i) != expected) return false;
+        i++; col++;
+        return true;
+    }
+
+    // Adds the two-character token if the next character is 'second',
+    // otherwise the one-character token. Example: '<' then '=' gives LESS_EQUAL.
+    private void addOneOrTwo(char first, char second, TokenType two, TokenType one, int startCol) {
+        if (match(second)) add(two, "" + first + second, null, startCol);
+        else add(one, "" + first, null, startCol);
+    }
+
+    private char peek() { return isAtEnd() ? '\0' : src.charAt(i); }
+    private boolean isAtEnd() { return i >= n; }
+
+    private void add(TokenType type, String lex, Object lit, int startCol) {
+        tokens.add(new Token(type, lex, lit, line, startCol));
+    }
+
+    private void error(String msg, int startCol) {
+        throw new RuntimeException("Lexer hatası " + line + ":" + startCol + " - " + msg);
+    }
+
+    private static UnsupportedOperationException todo(String id) {
+        return new UnsupportedOperationException("TODO " + id + " is not implemented yet");
+    }
+}
