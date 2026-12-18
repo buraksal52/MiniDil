@@ -91,8 +91,15 @@ public class Lexer {
     private void ident(char first, int startCol) {
         StringBuilder sb = new StringBuilder();
         sb.append(first);
-        // TODO L4 [Tier 1]: Read the rest of the word, then add a keyword token if the word is in the keywords map, otherwise an IDENT token.
-        throw todo("L4");
+
+        while (!isAtEnd() && (isAlphaNum(peek()) || peek() == '_')) {
+            sb.append(advance());
+        }
+
+        String word = sb.toString();
+        TokenType type = keywords.getOrDefault(word, TokenType.IDENT);
+
+        add(type, word, null, startCol);
     }
 
     // Integer literal. The first digit has already been read.
