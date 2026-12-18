@@ -13,10 +13,15 @@ public class Lexer {
 
     // Turkish keywords of MiniDil. Every other word is an identifier (IDENT).
     private static final Map<String, TokenType> keywords = Map.ofEntries(
-        // TODO L1 [Tier 1]: Add the keywords tanım, yaz, eğer, ise, değilse and doğruyken (see TokenType for the matching types).
-        // TODO F1 [Tier 3]: Add the keywords of the loop statement: dön and adım.
-        Map.entry("doğru",      TokenType.TRUE),
-        Map.entry("yanlış",     TokenType.FALSE)
+            Map.entry("tanım", TokenType.LET),
+            Map.entry("yaz", TokenType.PRINT),
+            Map.entry("eğer", TokenType.IF),
+            Map.entry("ise", TokenType.THEN),
+            Map.entry("değilse", TokenType.ELSE),
+            Map.entry("doğruyken", TokenType.WHILE),
+            // TODO F1 [Tier 3]
+            Map.entry("doğru", TokenType.TRUE),
+            Map.entry("yanlış", TokenType.FALSE)
     );
 
     public Lexer(String src) {
