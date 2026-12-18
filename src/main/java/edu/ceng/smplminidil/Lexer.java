@@ -56,7 +56,25 @@ public class Lexer {
                 case '%' -> add(TokenType.PERCENT, "%", null, startCol);
                 // TODO F2 [Tier 3]: Add the comma symbol, which separates the three parts of a dön header.
                 case '!' -> addOneOrTwo('!', '=', TokenType.BANG_EQUAL, TokenType.BANG, startCol);
-                // TODO L3 [Tier 1]: Add = == < <= > >= (use addOneOrTwo, as for '!') and && || (a single & or | is an error).
+                case '=' -> addOneOrTwo('=', '=', TokenType.EQUAL_EQUAL, TokenType.EQUAL, startCol);
+                case '<' -> addOneOrTwo('<', '=', TokenType.LESS_EQUAL, TokenType.LESS, startCol);
+                case '>' -> addOneOrTwo('>', '=', TokenType.GREATER_EQUAL, TokenType.GREATER, startCol);
+
+                case '&' -> {
+                    if (match('&')) {
+                        add(TokenType.AND_AND, "&&", null, startCol);
+                    } else {
+                        error("Beklenmeyen karakter: '&'", startCol);
+                    }
+                }
+
+                case '|' -> {
+                    if (match('|')) {
+                        add(TokenType.OR_OR, "||", null, startCol);
+                    } else {
+                        error("Beklenmeyen karakter: '|'", startCol);
+                    }
+                }
                 default -> {
                     if (isDigit(c)) number(c, startCol);
                     else if (isAlpha(c)) ident(c, startCol);
