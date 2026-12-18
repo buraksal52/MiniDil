@@ -45,7 +45,15 @@ public class Lexer {
 
             switch (c) {
                 case '(' -> add(TokenType.LEFT_PAREN, "(", null, startCol);
-                // TODO L2 [Tier 1]: Add the other single-character symbols: ) { } ; + - * / %
+                case ')' -> add(TokenType.RIGHT_PAREN, ")", null, startCol);
+                case '{' -> add(TokenType.LEFT_BRACE, "{", null, startCol);
+                case '}' -> add(TokenType.RIGHT_BRACE, "}", null, startCol);
+                case ';' -> add(TokenType.SEMICOLON, ";", null, startCol);
+                case '+' -> add(TokenType.PLUS, "+", null, startCol);
+                case '-' -> add(TokenType.MINUS, "-", null, startCol);
+                case '*' -> add(TokenType.STAR, "*", null, startCol);
+                case '/' -> add(TokenType.SLASH, "/", null, startCol);
+                case '%' -> add(TokenType.PERCENT, "%", null, startCol);
                 // TODO F2 [Tier 3]: Add the comma symbol, which separates the three parts of a dön header.
                 case '!' -> addOneOrTwo('!', '=', TokenType.BANG_EQUAL, TokenType.BANG, startCol);
                 // TODO L3 [Tier 1]: Add = == < <= > >= (use addOneOrTwo, as for '!') and && || (a single & or | is an error).
