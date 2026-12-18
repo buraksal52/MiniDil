@@ -70,8 +70,18 @@ public class Parser {
     private Stmt ifStmt() {
         consume(TokenType.LEFT_PAREN, "'eğer' sonrasında '(' bekleniyor.");
         Expr cond = expression();
-        // TODO P4 [Tier 2]: Parse ')', 'ise', the then-block and the optional değilse block, then return an If node (elseBlk is null when there is no değilse).
-        throw todo("P4");
+
+        consume(TokenType.RIGHT_PAREN, "')' bekleniyor.");
+        consume(TokenType.THEN, "'ise' bekleniyor.");
+
+        Block thenBlk = block();
+        Block elseBlk = null;
+
+        if (match(TokenType.ELSE)) {
+            elseBlk = block();
+        }
+
+        return new If(cond, thenBlk, elseBlk);
     }
 
     // whileStmt = "(" expression ")" "doğruyken" block ;
