@@ -41,8 +41,11 @@ public class Parser {
     private Stmt varDecl() {
         Token name = consume(TokenType.IDENT, "'tanım' sonrası değişken adı bekleniyor.");
         consume(TokenType.EQUAL, "Değişken adından sonra '=' bekleniyor.");
-        // TODO P2 [Tier 2]: Parse the expression and the closing ';', then return a Var node.
-        throw todo("P2");
+
+        Expr value = expression();
+        consume(TokenType.SEMICOLON, "';' bekleniyor.");
+
+        return new Var(name.lexeme, value);
     }
 
     // assign = IDENT "=" expression ";" ;
