@@ -32,7 +32,7 @@ public class Parser {
         if (check(TokenType.IDENT) && checkNext(TokenType.EQUAL))
             return assign();
 
-        // TODO F3 [Tier 3]
+        if (match(TokenType.FOR)) return forStmt();
 
         throw error(peek(), "Deyim bekleniyor.");
     }
@@ -100,8 +100,24 @@ public class Parser {
 
     // forStmt = "dön" "(" IDENT "=" expression "," expression "," "adım" "=" expression ")" block ;
     private Stmt forStmt() {
-        // TODO F4 [Tier 3]: Parse the dön header and body exactly as the forStmt rule says, then return a For node.
-        throw todo("F4");
+        consume(TokenType.LEFT_PAREN, "'(' bekleniyor.");
+
+        Token name = consume(TokenType.IDENT, "Değişken adı bekleniyor.");
+        consume(TokenType.EQUAL, "'=' bekleniyor.");
+        Expr initValue = expression();
+
+        consume(TokenType.COMMA, "',' bekleniyor.");
+        Expr condition = expression();
+
+        consume(TokenType.COMMA, "',' bekleniyor.");
+        consume(TokenType.STEP, "'adım' bekleniyor.");
+        consume(TokenType.EQUAL, "'=' bekleniyor.");
+        Expr stepValue = expression();
+
+        consume(TokenType.RIGHT_PAREN, "')' bekleniyor.");
+        Block body = block();
+
+        return new For(name.lexeme, initValue, condition, stepValue, body);
     }
 
     // block = "{" { statement } "}" ;

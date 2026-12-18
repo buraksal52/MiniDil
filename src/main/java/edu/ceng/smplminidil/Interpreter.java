@@ -92,8 +92,29 @@ public class Interpreter {
     //   3. When the condition is yanlış, the loop ends. The variable keeps its last value.
     // Use the helpers below: evalExpr, requireBoolean, num, execBlock, env.isDefined, env.define, env.assign, env.get.
     private void execFor(For s) {
-        // TODO F5 [Tier 3]: Implement the dön loop as described in the comment above.
-        throw todo("F5");
+        Object initialValue = evalExpr(s.initValue);
+
+        if (env.isDefined(s.varName)) {
+            env.assign(s.varName, initialValue);
+        } else {
+            env.define(s.varName, initialValue);
+        }
+
+        while (true) {
+            Object condition = evalExpr(s.condition);
+            requireBoolean(condition, "dön koşulu");
+
+            if (!((Boolean) condition)) {
+                break;
+            }
+
+            execBlock(s.body);
+
+            int step = num(evalExpr(s.stepValue));
+            int current = num(env.get(s.varName));
+
+            env.assign(s.varName, current + step);
+        }
     }
 
     // ------------------ EXPRESSIONS ------------------

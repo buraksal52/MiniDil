@@ -19,7 +19,8 @@ public class Lexer {
             Map.entry("ise", TokenType.THEN),
             Map.entry("değilse", TokenType.ELSE),
             Map.entry("doğruyken", TokenType.WHILE),
-            // TODO F1 [Tier 3]
+            Map.entry("dön", TokenType.FOR),
+            Map.entry("adım", TokenType.STEP),
             Map.entry("doğru", TokenType.TRUE),
             Map.entry("yanlış", TokenType.FALSE)
     );
@@ -54,7 +55,7 @@ public class Lexer {
                 case '*' -> add(TokenType.STAR, "*", null, startCol);
                 case '/' -> add(TokenType.SLASH, "/", null, startCol);
                 case '%' -> add(TokenType.PERCENT, "%", null, startCol);
-                // TODO F2 [Tier 3]: Add the comma symbol, which separates the three parts of a dön header.
+                case ',' -> add(TokenType.COMMA, ",", null, startCol);
                 case '!' -> addOneOrTwo('!', '=', TokenType.BANG_EQUAL, TokenType.BANG, startCol);
                 case '=' -> addOneOrTwo('=', '=', TokenType.EQUAL_EQUAL, TokenType.EQUAL, startCol);
                 case '<' -> addOneOrTwo('<', '=', TokenType.LESS_EQUAL, TokenType.LESS, startCol);
