@@ -87,8 +87,15 @@ public class Parser {
     // whileStmt = "(" expression ")" "doğruyken" block ;
     private Stmt whileStmt() {
         consume(TokenType.LEFT_PAREN, "'(' bekleniyor.");
-        // TODO P5 [Tier 2]: Parse the condition, ')', 'doğruyken' and the body block, then return a While node.
-        throw todo("P5");
+
+        Expr cond = expression();
+
+        consume(TokenType.RIGHT_PAREN, "')' bekleniyor.");
+        consume(TokenType.WHILE, "'doğruyken' bekleniyor.");
+
+        Block body = block();
+
+        return new While(cond, body);
     }
 
     // forStmt = "dön" "(" IDENT "=" expression "," expression "," "adım" "=" expression ")" block ;
